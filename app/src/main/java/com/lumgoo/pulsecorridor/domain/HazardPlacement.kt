@@ -1,16 +1,23 @@
 package com.lumgoo.pulsecorridor.domain
 
-/** Where the hazard token is. A zone only counts once it is [Placed]. */
+/** Where a hazard token is. A hazard only counts once its token is [Placed]. */
 sealed interface HazardState {
     val position: Point
 
-    data object InTray : HazardState {
-        override val position = Tabletop.tray
-    }
+    data class InTray(override val position: Point) : HazardState
 
     data class Dragging(override val position: Point, val origin: HazardState) : HazardState
 
     data class Placed(override val position: Point) : HazardState
+}
+
+enum class TokenKind(val tray: Point) {
+    ZONE(Tabletop.tray),
+    GPS(Point(0.05f, 0f, Tabletop.tray.z)),
+    BATTERY(Point(0.27f, 0f, Tabletop.tray.z)),
+    ;
+
+    val inTray: HazardState get() = HazardState.InTray(tray)
 }
 
 sealed interface HazardEvent {
@@ -18,11 +25,9 @@ sealed interface HazardEvent {
     data class Dragged(val dx: Float, val dy: Float, val dz: Float) : HazardEvent
     data object DragEnded : HazardEvent
     data object DragCancelled : HazardEvent
-    data object PlaceOnRoute : HazardEvent
-    data object ReturnToTray : HazardEvent
 }
 
-fun HazardState.reduce(event: HazardEvent): HazardState = when (event) {
+fun HazardState.reduce(event: HazardEvent, kind: TokenKind): HazardState = when (event) {
     HazardEvent.DragStarted ->
         if (this is HazardState.Dragging) this else HazardState.Dragging(position, this)
     is HazardEvent.Dragged ->
@@ -43,15 +48,7 @@ fun HazardState.reduce(event: HazardEvent): HazardState = when (event) {
         } else if (Tabletop.isOverTable(position)) {
             HazardState.Placed(position.copy(y = 0f))
         } else {
-            HazardState.InTray
+            kind.inTray
         }
     HazardEvent.DragCancelled -> if (this is HazardState.Dragging) origin else this
-    HazardEvent.PlaceOnRoute -> HazardState.Placed(
-        Point(
-            (Tabletop.padStart.x + Tabletop.padEnd.x) / 2,
-            0f,
-            (Tabletop.padStart.z + Tabletop.padEnd.z) / 2,
-        ),
-    )
-    HazardEvent.ReturnToTray -> HazardState.InTray
 }

@@ -15,25 +15,8 @@ object Tabletop {
     val padStart = Point(-0.42f, 0f, 0.12f)
     val padEnd = Point(0.42f, 0f, -0.18f)
 
-    /** Rest position of the hazard token, just in front of the near edge. */
-    val tray = Point(-0.4f, 0f, DEPTH / 2 + 0.14f)
+    /** Rest position of the zone token. The tray sits behind the city, where it is in view. */
+    val tray = Point(-0.2f, 0f, -(DEPTH / 2 + 0.14f))
 
     fun isOverTable(p: Point): Boolean = abs(p.x) <= WIDTH / 2 && abs(p.z) <= DEPTH / 2
-
-    /** True when a square zone centred under [p] crosses the straight route (slab test in X and Z). */
-    fun blocksRoute(p: Point, from: Point = padStart, to: Point = padEnd): Boolean {
-        var enter = 0f
-        var exit = 1f
-        fun clip(start: Float, delta: Float, centre: Float): Boolean {
-            val low = centre - ZONE_HALF
-            val high = centre + ZONE_HALF
-            if (delta == 0f) return start in low..high
-            val a = (low - start) / delta
-            val b = (high - start) / delta
-            enter = maxOf(enter, minOf(a, b))
-            exit = minOf(exit, maxOf(a, b))
-            return enter <= exit
-        }
-        return clip(from.x, to.x - from.x, p.x) && clip(from.z, to.z - from.z, p.z)
-    }
 }

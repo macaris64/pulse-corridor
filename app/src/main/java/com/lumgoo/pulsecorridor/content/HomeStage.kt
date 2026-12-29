@@ -1,9 +1,9 @@
 package com.lumgoo.pulsecorridor.content
 
 import androidx.compose.runtime.Composable
-import com.lumgoo.pulsecorridor.ui.tabletop.TabletopScreen
+import com.lumgoo.pulsecorridor.ui.mission.MissionScreen
 
 @Composable
 fun HomeStage() {
-    TabletopScreen()
+    MissionScreen()
 }

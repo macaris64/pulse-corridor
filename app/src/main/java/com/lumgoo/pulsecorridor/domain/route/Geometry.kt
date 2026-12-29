@@ -55,3 +55,32 @@ fun List<Point>.length(): Float = zipWithNext { a, b -> a.distanceTo(b) }.sum()
 /** True when any segment of the polyline touches any box. */
 fun List<Point>.collidesWith(boxes: List<Box>): Boolean =
     zipWithNext().any { (a, b) -> boxes.any { it.intersects(a, b) } }
+
+private fun Point.towards(other: Point, t: Float) =
+    Point(x + (other.x - x) * t, y + (other.y - y) * t, z + (other.z - z) * t)
+
+/** The point [fraction] of the way along the polyline, or null when it is empty. */
+fun List<Point>.pointAlong(fraction: Float): Point? {
+    var left = length() * fraction
+    zipWithNext().forEach { (a, b) ->
+        val step = a.distanceTo(b)
+        if (left <= step) return if (step == 0f) a else a.towards(b, left / step)
+        left -= step
+    }
+    return lastOrNull()
+}
+
+/** Splits the polyline into short separate pieces for a dashed line. */
+fun List<Point>.dashes(dash: Float = 0.03f, gap: Float = 0.02f): List<Pair<Point, Point>> {
+    val pieces = mutableListOf<Pair<Point, Point>>()
+    zipWithNext().forEach { (a, b) ->
+        val step = a.distanceTo(b)
+        var at = 0f
+        while (at < step - 1e-4f) {
+            val end = minOf(at + dash, step)
+            pieces += a.towards(b, at / step) to a.towards(b, end / step)
+            at += dash + gap
+        }
+    }
+    return pieces
+}
