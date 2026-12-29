@@ -15,8 +15,8 @@ object Tabletop {
     val padStart = Point(-0.42f, 0f, 0.12f)
     val padEnd = Point(0.42f, 0f, -0.18f)
 
-    /** Rest position of the zone token. The tray sits behind the city, where it is in view. */
-    val tray = Point(-0.2f, 0f, -(DEPTH / 2 + 0.14f))
+    /** Rest position of the zone token, on the tray just in front of the near edge. */
+    val tray = Point(-0.2f, 0f, DEPTH / 2 + 0.14f)
 
     fun isOverTable(p: Point): Boolean = abs(p.x) <= WIDTH / 2 && abs(p.z) <= DEPTH / 2
 }
