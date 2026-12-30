@@ -99,12 +99,14 @@ class CityEntities(private val map: CityMap) {
                 cage.moveTo(at.copy(y = 0f))
             }
 
-            if (state is HazardState.Dragging && Tabletop.isOverTable(at)) {
+            // The outline shows where a release would put the token, edge snapping included.
+            val landing = if (state is HazardState.Dragging) Tabletop.dropPoint(at) else null
+            if (landing != null) {
                 val way = if (model.remaining.isEmpty()) emptyList() else listOf(model.position) + model.remaining
-                val crosses = kind == TokenKind.ZONE && way.collidesWith(listOf(Box.noFlyZone(at.copy(y = 0f))))
+                val crosses = kind == TokenKind.ZONE && way.collidesWith(listOf(Box.noFlyZone(landing)))
                 val frame = if (crosses) previewBlocked else preview
                 frame.enabled = true
-                frame.moveTo(Point(at.x, 0.004f, at.z))
+                frame.moveTo(landing.copy(y = 0.004f))
             }
         }
     }

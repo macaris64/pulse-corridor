@@ -45,10 +45,8 @@ fun HazardState.reduce(event: HazardEvent, kind: TokenKind): HazardState = when 
     HazardEvent.DragEnded ->
         if (this !is HazardState.Dragging) {
             this
-        } else if (Tabletop.isOverTable(position)) {
-            HazardState.Placed(position.copy(y = 0f))
         } else {
-            kind.inTray
+            Tabletop.dropPoint(position)?.let { HazardState.Placed(it) } ?: kind.inTray
         }
     HazardEvent.DragCancelled -> if (this is HazardState.Dragging) origin else this
 }
